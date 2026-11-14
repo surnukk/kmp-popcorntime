@@ -1,6 +1,6 @@
 package ua.morozova.popcorntime.data.security
 
-import eu.anifantakis.lib.ksafe.KSafe   // якщо червоне, Alt+Enter підкаже правильний пакет
+import eu.anifantakis.lib.ksafe.KSafe
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -26,7 +26,6 @@ class AppSecureStorage(private val ksafe: KSafe) : SecureStorage {
         _hasSession.value = false
     }
 
-    // Тип <String> вказуємо явно, інакше Kotlin виводить Any
     private fun read(key: String): String? {
         val value: String = ksafe.getDirect<String>(key, "")
         return value.ifBlank { null }

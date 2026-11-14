@@ -68,4 +68,25 @@
     <string name="error_server">Server error. Please try again later</string>
     <string name="error_unknown">Something went wrong. Please try again</string>
     <string name="btn_logout">Log out</string>
+
+    <string name="panel_login_heading">Welcome back to the cozy corner 🍿</string>
+    <string name="panel_login_subtitle">Sign in to open your personal picks for tonight.</string>
+    <string name="panel_badge_movie_of_night">MOVIE OF THE NIGHT</string>
+    <string name="panel_badge_trending">🔥 TRENDING TODAY</string>
+    <string name="panel_movie_title">Interstellar</string>
+    <string name="panel_movie_quote">“Love is the one thing that can transcend time and space.”</string>
+    <string name="panel_watching_now">+1.4k watching now</string>
+    <string name="panel_tile_catalog_title">10,000+ movies</string>
+    <string name="panel_tile_catalog_subtitle">and series in the catalog</string>
+    <string name="panel_tile_noads_title">No ads</string>
+    <string name="panel_tile_noads_subtitle">and no waiting</string>
+    <string name="panel_note_secure_connection">🛡 Secure connection to the library</string>
+    <string name="panel_note_session_encryption">🔒 End-to-end session encryption</string>
+    <string name="panel_divider_id">POPCORNTIME ID</string>
+    <string name="panel_onboarding_heading">Your movie night starts here.</string>
+    <string name="panel_onboarding_heading_highlight">movie night</string>
+    <string name="panel_onboarding_description">Sync your watchlist, share live reactions and find movies for your mood in seconds.</string>
+    <string name="panel_feature_sync">⚡ Instant 4K sync</string>
+    <string name="panel_feature_tracker">🎯 Personal tracker</string>
+    <string name="panel_feature_reviews">💬 Reviews and reactions</string>
 </resources>

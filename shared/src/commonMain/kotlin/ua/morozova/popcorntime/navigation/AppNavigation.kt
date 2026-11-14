@@ -43,7 +43,6 @@ fun AppNavigation(
     val backStack = rememberNavBackStack(navSavedStateConfig, mainViewModel.startScreen)
     val isLoggedIn by mainViewModel.isLoggedIn.collectAsStateWithLifecycle()
 
-    // Сесія зникла (натиснули "Вийти" або refresh-токен недійсний): повертаємо на вхід
     LaunchedEffect(isLoggedIn) {
         if (!isLoggedIn && backStack.lastOrNull() is Screen.Home) {
             backStack.resetTo(Screen.Auth)

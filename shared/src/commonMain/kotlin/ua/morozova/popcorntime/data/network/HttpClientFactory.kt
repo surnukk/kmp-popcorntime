@@ -1,4 +1,3 @@
-// HttpClientFactory.kt
 package ua.morozova.popcorntime.data.network
 
 import io.ktor.client.HttpClient

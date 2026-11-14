@@ -68,4 +68,25 @@
     <string name="error_server">Помилка сервера. Спробуй пізніше</string>
     <string name="error_unknown">Щось пішло не так. Спробуй ще раз</string>
     <string name="btn_logout">Вийти</string>
+
+    <string name="panel_login_heading">З поверненням до затишку 🍿</string>
+    <string name="panel_login_subtitle">Увійди, щоб відкрити персональні рекомендації на цей вечір.</string>
+    <string name="panel_badge_movie_of_night">ФІЛЬМ ВЕЧОРА</string>
+    <string name="panel_badge_trending">🔥 ТРЕНД СЬОГОДНІ</string>
+    <string name="panel_movie_title">Інтерстеллар</string>
+    <string name="panel_movie_quote">«Любов — це єдине, що здатне перетнути час і простір.»</string>
+    <string name="panel_watching_now">+1.4k дивляться зараз</string>
+    <string name="panel_tile_catalog_title">10,000+ фільмів</string>
+    <string name="panel_tile_catalog_subtitle">та серіалів у каталозі</string>
+    <string name="panel_tile_noads_title">Без реклами</string>
+    <string name="panel_tile_noads_subtitle">та без очікування</string>
+    <string name="panel_note_secure_connection">🛡 Захищене підключення до медіатеки</string>
+    <string name="panel_note_session_encryption">🔒 Наскрізне шифрування сесії</string>
+    <string name="panel_divider_id">POPCORNTIME ID</string>
+    <string name="panel_onboarding_heading">Твій кіновечір починається тут.</string>
+    <string name="panel_onboarding_heading_highlight">кіновечір</string>
+    <string name="panel_onboarding_description">Синхронізуй свій список обраного, ділись живими враженнями та знаходь фільми під свій настрій за лічені секунди.</string>
+    <string name="panel_feature_sync">⚡ Миттєва синхронізація 4K</string>
+    <string name="panel_feature_tracker">🎯 Персональний трекер</string>
+    <string name="panel_feature_reviews">💬 Відгуки та реакції кіноманів</string>
 </resources>

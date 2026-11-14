@@ -52,7 +52,6 @@ class AuthViewModel(
         if (current.isLoading) return
 
         val usernameError = validateUsername(current.username)
-        // На вході перевіряємо лише, що пароль не порожній (emilyspass не має цифри)
         val passwordError = if (current.password.isEmpty()) ValidationError.PasswordEmpty else null
 
         _state.update { it.copy(usernameError = usernameError, passwordError = passwordError) }

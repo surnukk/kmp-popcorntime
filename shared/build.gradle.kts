@@ -74,6 +74,7 @@ kotlin {
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ksafe)
             implementation(libs.ktor.client.cio)
+            implementation(libs.compose.material3.adaptive)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

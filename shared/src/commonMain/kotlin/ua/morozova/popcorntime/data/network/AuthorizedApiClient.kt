@@ -17,7 +17,6 @@ class AuthorizedApiClient(
     private val storage: SecureStorage,
     private val authApi: AuthApiService
 ) {
-    // Щоб кілька паралельних запитів не оновлювали токен одночасно
     private val refreshMutex = Mutex()
 
     suspend fun get(url: String): HttpResponse = execute { token ->
@@ -48,12 +47,10 @@ class AuthorizedApiClient(
         } catch (e: CancellationException) {
             throw e
         } catch (e: ApiException) {
-            // Сервер відхилив refresh-токен: сесія закінчилась
             println("Auth: refresh rejected (${e.statusCode}), clearing session")
             storage.clear()
             null
         }
-        // Інші помилки (наприклад, нема мережі) летять далі, але сесію не скидають
     }
 
     private fun HttpResponse.isAuthError() =

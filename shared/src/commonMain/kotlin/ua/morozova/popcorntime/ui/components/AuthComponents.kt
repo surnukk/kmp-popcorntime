@@ -44,30 +44,41 @@ import popcorntime.shared.generated.resources.ic_visibility
 import popcorntime.shared.generated.resources.ic_visibility_off
 import popcorntime.shared.generated.resources.tab_create_account
 import popcorntime.shared.generated.resources.tab_sign_in
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 
 @Composable
 fun AuthTopBar(
-    onBackClick: () -> Unit,
+    onBackClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
+    val nameColor = MaterialTheme.colorScheme.onBackground
+    val accentColor = MaterialTheme.colorScheme.primary
+    val appName = stringResource(Res.string.app_name)
+    val head = appName.removeSuffix("Time")   // "Popcorn"
+    val tail = appName.removePrefix(head)      // "Time"
+
     Row(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        CircleBackButton(onClick = onBackClick)
+        if (onBackClick != null) CircleBackButton(onClick = onBackClick)
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 painter = painterResource(Res.drawable.ic_movie),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = accentColor,
                 modifier = Modifier.size(22.dp)
             )
             Spacer(modifier = Modifier.width(6.dp))
             Text(
-                text = stringResource(Res.string.app_name),
-                color = MaterialTheme.colorScheme.primary,
+                text = buildAnnotatedString {
+                    withStyle(SpanStyle(color = nameColor)) { append(head) }
+                    withStyle(SpanStyle(color = accentColor)) { append(tail) }
+                },
                 fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold
             )

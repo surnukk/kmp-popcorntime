@@ -1,6 +1,7 @@
 package ua.morozova.popcorntime.ui.auth
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -42,9 +43,18 @@ import ua.morozova.popcorntime.ui.components.AuthPrimaryButton
 import ua.morozova.popcorntime.ui.components.AuthTab
 import ua.morozova.popcorntime.ui.components.AuthTabs
 import ua.morozova.popcorntime.ui.components.AuthTopBar
+import ua.morozova.popcorntime.ui.components.CenteredScrollColumn
 import ua.morozova.popcorntime.ui.components.LabeledTextField
 import ua.morozova.popcorntime.ui.components.PasswordVisibilityToggle
+import ua.morozova.popcorntime.ui.components.isTwoPaneLayout
 import ua.morozova.popcorntime.ui.components.message
+import ua.morozova.popcorntime.ui.components.BrandPanel
+import ua.morozova.popcorntime.ui.components.FeatureTile
+import ua.morozova.popcorntime.ui.components.MovieOfTheEveningCard
+import ua.morozova.popcorntime.ui.components.PaneDivider
+import ua.morozova.popcorntime.ui.components.PanelDescription
+import ua.morozova.popcorntime.ui.components.PanelDivider
+import ua.morozova.popcorntime.ui.components.PanelHeading
 
 @Composable
 fun AuthScreen(
@@ -68,7 +78,6 @@ fun AuthScreen(
                 is Effect.ShowError -> {
                     val message = getString(effect.error.toStringResource())
                     snackbarHostState.currentSnackbarData?.dismiss()
-                    // launch, щоб показ снекбара не блокував обробку наступних подій
                     launch { snackbarHostState.showSnackbar(message) }
                 }
             }
@@ -88,6 +97,162 @@ private fun AuthContent(
     snackbarHostState: SnackbarHostState,
     onIntent: (Intent) -> Unit
 ) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // Вибір розкладки залежно від ширини вікна
+            if (isTwoPaneLayout()) {
+                AuthTwoPane(state, onIntent)
+            } else {
+                AuthSinglePane(state, onIntent)
+            }
+
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .safeContentPadding()
+                    .padding(16.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuthSinglePane(
+    state: State,
+    onIntent: (Intent) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .safeContentPadding()
+    ) {
+        AuthTopBar(
+            onBackClick = { onIntent(Intent.BackClicked) },
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+        )
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+        ) {
+            Spacer(modifier = Modifier.height(16.dp))
+            AuthHeader()
+            Spacer(modifier = Modifier.height(24.dp))
+            AuthForm(state = state, onIntent = onIntent)
+            Spacer(modifier = Modifier.height(24.dp))
+        }
+
+        AuthFooter(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+    }
+}
+
+@Composable
+private fun AuthTwoPane(
+    state: State,
+    onIntent: (Intent) -> Unit
+) {
+    Row(modifier = Modifier.fillMaxSize()) {
+        BrandPanel(
+            footerText = stringResource(Res.string.panel_note_secure_connection),
+            onBackClick = { onIntent(Intent.BackClicked) },
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+        ) {
+            PanelHeading(stringResource(Res.string.panel_login_heading))
+            PanelDescription(stringResource(Res.string.panel_login_subtitle))
+            MovieOfTheEveningCard()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                FeatureTile(
+                    emoji = "🎞",
+                    title = stringResource(Res.string.panel_tile_catalog_title),
+                    subtitle = stringResource(Res.string.panel_tile_catalog_subtitle),
+                    modifier = Modifier.weight(1f)
+                )
+                FeatureTile(
+                    emoji = "⚡",
+                    title = stringResource(Res.string.panel_tile_noads_title),
+                    subtitle = stringResource(Res.string.panel_tile_noads_subtitle),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+
+        PaneDivider()
+
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .windowInsetsPadding(
+                    WindowInsets.safeContent.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
+                )
+        ) {
+            CenteredScrollColumn(
+                spacing = 24.dp,
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 40.dp, vertical = 24.dp)
+            ) {
+                AuthForm(
+                    state = state,
+                    onIntent = onIntent,
+                    modifier = Modifier
+                        .widthIn(max = 440.dp)
+                        .fillMaxWidth()
+                )
+                PanelDivider(
+                    text = stringResource(Res.string.panel_divider_id),
+                    modifier = Modifier.widthIn(max = 440.dp)
+                )
+            }
+
+            AuthFooter(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        }
+    }
+}
+
+@Composable
+private fun AuthHeader() {
+    Column {
+        AuthChip(text = stringResource(Res.string.auth_chip))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Text(
+            text = stringResource(Res.string.auth_heading),
+            color = MaterialTheme.colorScheme.onBackground,
+            fontSize = 30.sp,
+            lineHeight = 36.sp,
+            fontWeight = FontWeight.ExtraBold
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Text(
+            text = stringResource(Res.string.auth_description),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontSize = 15.sp,
+            lineHeight = 22.sp
+        )
+    }
+}
+
+@Composable
+private fun AuthForm(
+    state: State,
+    onIntent: (Intent) -> Unit,
+    modifier: Modifier = Modifier
+) {
     val focusManager = LocalFocusManager.current
     val keyboard = LocalSoftwareKeyboardController.current
 
@@ -102,146 +267,85 @@ private fun AuthContent(
         }
     )
 
-    Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = modifier) {
+        AuthTabs(
+            selected = AuthTab.SignIn,
+            onSignInClick = { },
+            onCreateAccountClick = { onIntent(Intent.SignUpClicked) }
+        )
+
+        Spacer(modifier = Modifier.height(32.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh)
+        ) {
             Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .safeContentPadding()
+                    .fillMaxWidth()
+                    .padding(20.dp)
             ) {
-                AuthTopBar(
-                    onBackClick = { onIntent(Intent.BackClicked) },
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+                LabeledTextField(
+                    label = stringResource(Res.string.auth_username_label),
+                    value = state.username,
+                    onValueChange = { onIntent(Intent.UsernameChanged(it)) },
+                    errorMessage = state.usernameError?.message(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = usernameActions
                 )
 
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 20.dp)
-                ) {
-                    Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                    AuthChip(text = stringResource(Res.string.auth_chip))
+                LabeledTextField(
+                    label = stringResource(Res.string.auth_password_label),
+                    value = state.password,
+                    onValueChange = { onIntent(Intent.PasswordChanged(it)) },
+                    errorMessage = state.passwordError?.message(),
+                    visualTransformation = if (state.isPasswordVisible)
+                        VisualTransformation.None
+                    else
+                        PasswordVisualTransformation(),
+                    labelTrailing = {
+                        Text(
+                            text = stringResource(Res.string.forgot_password),
+                            color = MaterialTheme.colorScheme.primary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    },
+                    trailing = {
+                        PasswordVisibilityToggle(
+                            isVisible = state.isPasswordVisible,
+                            onClick = { onIntent(Intent.TogglePasswordVisibility) }
+                        )
+                    },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = passwordActions
+                )
 
-                    Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
-                    Text(
-                        text = stringResource(Res.string.auth_heading),
-                        color = MaterialTheme.colorScheme.onBackground,
-                        fontSize = 30.sp,
-                        lineHeight = 36.sp,
-                        fontWeight = FontWeight.ExtraBold
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(Res.string.auth_description),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        fontSize = 15.sp,
-                        lineHeight = 22.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    AuthTabs(
-                        selected = AuthTab.SignIn,
-                        onSignInClick = { },
-                        onCreateAccountClick = { onIntent(Intent.SignUpClicked) }
-                    )
-
-                    Spacer(modifier = Modifier.height(32.dp))
-
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceContainerHigh)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp)
-                        ) {
-                            LabeledTextField(
-                                label = stringResource(Res.string.auth_username_label),
-                                value = state.username,
-                                onValueChange = { onIntent(Intent.UsernameChanged(it)) },
-                                errorMessage = state.usernameError?.message(),
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Text,
-                                    capitalization = KeyboardCapitalization.None,
-                                    autoCorrectEnabled = false,
-                                    imeAction = ImeAction.Next
-                                ),
-                                keyboardActions = usernameActions
-                            )
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            LabeledTextField(
-                                label = stringResource(Res.string.auth_password_label),
-                                value = state.password,
-                                onValueChange = { onIntent(Intent.PasswordChanged(it)) },
-                                errorMessage = state.passwordError?.message(),
-                                visualTransformation = if (state.isPasswordVisible)
-                                    VisualTransformation.None
-                                else
-                                    PasswordVisualTransformation(),
-                                labelTrailing = {
-                                    Text(
-                                        text = stringResource(Res.string.forgot_password),
-                                        color = MaterialTheme.colorScheme.primary,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                },
-                                trailing = {
-                                    PasswordVisibilityToggle(
-                                        isVisible = state.isPasswordVisible,
-                                        onClick = { onIntent(Intent.TogglePasswordVisibility) }
-                                    )
-                                },
-                                keyboardOptions = KeyboardOptions(
-                                    keyboardType = KeyboardType.Password,
-                                    imeAction = ImeAction.Done
-                                ),
-                                keyboardActions = passwordActions
-                            )
-
-                            Spacer(modifier = Modifier.height(20.dp))
-
-                            AuthPrimaryButton(
-                                text = stringResource(Res.string.btn_sign_in),
-                                icon = Res.drawable.ic_movie,
-                                enabled = !state.isLoading,
-                                onClick = {
-                                    keyboard?.hide()
-                                    focusManager.clearFocus()
-                                    onIntent(Intent.SignInClicked)
-                                }
-                            )
-                        }
+                AuthPrimaryButton(
+                    text = stringResource(Res.string.btn_sign_in),
+                    icon = Res.drawable.ic_movie,
+                    enabled = !state.isLoading,
+                    onClick = {
+                        keyboard?.hide()
+                        focusManager.clearFocus()
+                        onIntent(Intent.SignInClicked)
                     }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-
-                AuthFooter(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+                )
             }
-
-            SnackbarHost(
-                hostState = snackbarHostState,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .safeContentPadding()
-                    .padding(16.dp)
-            )
         }
     }
 }
