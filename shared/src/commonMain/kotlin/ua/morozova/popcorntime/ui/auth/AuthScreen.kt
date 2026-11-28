@@ -55,6 +55,7 @@ import ua.morozova.popcorntime.ui.components.PaneDivider
 import ua.morozova.popcorntime.ui.components.PanelDescription
 import ua.morozova.popcorntime.ui.components.PanelDivider
 import ua.morozova.popcorntime.ui.components.PanelHeading
+import ua.morozova.popcorntime.ui.components.contentWidth
 
 @Composable
 fun AuthScreen(
@@ -102,7 +103,6 @@ private fun AuthContent(
         color = MaterialTheme.colorScheme.background
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Вибір розкладки залежно від ширини вікна
             if (isTwoPaneLayout()) {
                 AuthTwoPane(state, onIntent)
             } else {
@@ -132,7 +132,10 @@ private fun AuthSinglePane(
     ) {
         AuthTopBar(
             onBackClick = { onIntent(Intent.BackClicked) },
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+            modifier = Modifier
+                .contentWidth()
+                .align(Alignment.CenterHorizontally)
+                .padding(horizontal = 20.dp, vertical = 8.dp)
         )
 
         Column(
@@ -140,13 +143,16 @@ private fun AuthSinglePane(
                 .weight(1f)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(16.dp))
-            AuthHeader()
-            Spacer(modifier = Modifier.height(24.dp))
-            AuthForm(state = state, onIntent = onIntent)
-            Spacer(modifier = Modifier.height(24.dp))
+            Column(modifier = Modifier.contentWidth()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                AuthHeader()
+                Spacer(modifier = Modifier.height(24.dp))
+                AuthForm(state = state, onIntent = onIntent)
+                Spacer(modifier = Modifier.height(24.dp))
+            }
         }
 
         AuthFooter(modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
@@ -174,13 +180,13 @@ private fun AuthTwoPane(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 FeatureTile(
-                    emoji = "🎞",
+                    icon = Res.drawable.ic_movie,
                     title = stringResource(Res.string.panel_tile_catalog_title),
                     subtitle = stringResource(Res.string.panel_tile_catalog_subtitle),
                     modifier = Modifier.weight(1f)
                 )
                 FeatureTile(
-                    emoji = "⚡",
+                    icon = Res.drawable.ic_check_circle,
                     title = stringResource(Res.string.panel_tile_noads_title),
                     subtitle = stringResource(Res.string.panel_tile_noads_subtitle),
                     modifier = Modifier.weight(1f)

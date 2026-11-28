@@ -32,6 +32,10 @@ import ua.morozova.popcorntime.ui.auth.AuthViewModel
 import ua.morozova.popcorntime.ui.home.HomeViewModel
 import ua.morozova.popcorntime.ui.onboarding.OnboardingViewModel
 import ua.morozova.popcorntime.ui.register.RegisterViewModel
+import ua.morozova.popcorntime.data.movies.AppMoviesRepository
+import ua.morozova.popcorntime.data.movies.service.MoviesApiService
+import ua.morozova.popcorntime.domain.movies.MoviesRepository
+import ua.morozova.popcorntime.domain.usecase.movies.GetMoviesPageUseCase
 
 val appModule = module {
     single<Settings> { Settings() }
@@ -45,6 +49,8 @@ val appModule = module {
     single { ProfileApiService(get()) }
     single<AuthRepository> { AppAuthRepository(get(), get()) }
     single<ProfileRepository> { AppProfileRepository(get()) }
+    single { MoviesApiService(get()) }
+    single<MoviesRepository> { AppMoviesRepository(get()) }
 
     factory { IsOnboardingCompletedUseCase(get()) }
     factory { SetOnboardingCompletedUseCase(get()) }
@@ -56,6 +62,7 @@ val appModule = module {
     factory { LogoutUseCase(get()) }
     factory { IsAuthorizedUseCase(get()) }
     factory { GetCurrentUserUseCase(get()) }
+    factory { GetMoviesPageUseCase(get()) }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::OnboardingViewModel)

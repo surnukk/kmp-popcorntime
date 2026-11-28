@@ -89,4 +89,56 @@
     <string name="panel_feature_sync">⚡ Миттєва синхронізація 4K</string>
     <string name="panel_feature_tracker">🎯 Персональний трекер</string>
     <string name="panel_feature_reviews">💬 Відгуки та реакції кіноманів</string>
+
+    <string name="home_greeting">Добрий вечір, %1$s 🍿</string>
+    <string name="home_greeting_guest">Добрий вечір 🍿</string>
+    <string name="home_subtitle">Що дивимось сьогодні ввечері?</string>
+    <string name="chip_all">Усе</string>
+    <string name="chip_movies">Фільми</string>
+    <string name="chip_tv">Серіали</string>
+    <string name="chip_cartoons">Мультфільми й аніме</string>
+    <string name="home_spotlight">ВИБІР ВЕЧОРА</string>
+    <string name="btn_details">Докладніше</string>
+    <string name="btn_retry">Повторити</string>
+    <string name="home_select_movie">Оберіть фільм, щоб побачити деталі</string>
+    <string name="detail_no_overview">Опису поки немає</string>
+    <string name="btn_wishlist">Хочу дивитись</string>
+    <string name="btn_in_wishlist">У списку</string>
+    <string name="btn_trailer">Трейлер</string>
+    <string name="home_trending">Популярне цього вечора</string>
+    <string name="home_see_all">Усі</string>
+    <string name="home_match">збіг</string>
+    <string name="nav_discover">Відкриття</string>
+    <string name="nav_tracking">Трекінг</string>
+    <string name="nav_watchlist">Список</string>
+    <string name="nav_profile">Профіль</string>
+
+    <string name="home_cartoons">Затишні мультфільми й анімація</string>
+    <string name="home_explore">Дивитись</string>
+    <string name="home_series">Серіали, від яких не відірватись</string>
+    <string name="home_in_progress">%1$d у процесі</string>
+    <string name="home_more">Ще варто подивитись</string>
+
+    <string name="detail_ratings">%1$s оцінок</string>
+    <string name="detail_available">Доступно на 3 платформах</string>
+    <string name="detail_platforms">Netflix, Prime Video, Apple TV</string>
+    <string name="detail_watch">Дивитись</string>
+    <string name="detail_wishlist">Хочу дивитись</string>
+    <string name="detail_watched">Переглянуто</string>
+    <string name="detail_logged">Записано в щоденник</string>
+    <string name="detail_edit_date">Змінити дату</string>
+    <string name="detail_rating_title">Твоя оцінка та реакція</string>
+    <string name="detail_saved">Збережено</string>
+    <string name="detail_score">ОЦІНКА КІНОМАНА</string>
+    <string name="detail_reaction_q">Яка в тебе була емоційна реакція?</string>
+    <string name="detail_notes">Вечірні нотатки</string>
+    <string name="detail_notes_hint">Додай свої думки чи вечірній відгук…</string>
+    <string name="detail_private">Приватна нотатка</string>
+    <string name="detail_synopsis">Опис</string>
+    <string name="detail_read_more">Читати далі</string>
+    <string name="detail_read_less">Згорнути</string>
+    <string name="detail_cast">Акторський склад</string>
+    <string name="detail_view_all">Усі (42)</string>
+    <string name="detail_audience">Реакції глядачів</string>
+    <string name="detail_filter">Фільтр</string>
 </resources>

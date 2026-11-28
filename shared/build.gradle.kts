@@ -75,6 +75,12 @@ kotlin {
             implementation(libs.ksafe)
             implementation(libs.ktor.client.cio)
             implementation(libs.compose.material3.adaptive)
+            implementation(libs.paging.common)
+            implementation(libs.paging.compose)
+            implementation(libs.compose.adaptive.layout)
+            implementation(libs.compose.adaptive.navigation)
+            implementation(libs.coil.compose)
+            implementation(libs.coil.network.ktor)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

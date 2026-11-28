@@ -25,6 +25,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import popcorntime.shared.generated.resources.*
+import androidx.compose.material3.Icon
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
 fun BrandPanel(
@@ -145,7 +148,7 @@ fun FeatureChipsRow(texts: List<String>) {
 
 @Composable
 fun FeatureTile(
-    emoji: String,
+    icon: DrawableResource,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier
@@ -166,7 +169,12 @@ fun FeatureTile(
                 .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
         ) {
-            Text(text = emoji, fontSize = 16.sp)
+            Icon(
+                painter = painterResource(icon),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
         }
         Spacer(modifier = Modifier.width(10.dp))
         Column {

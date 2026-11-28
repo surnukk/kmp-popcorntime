@@ -89,4 +89,56 @@
     <string name="panel_feature_sync">⚡ Instant 4K sync</string>
     <string name="panel_feature_tracker">🎯 Personal tracker</string>
     <string name="panel_feature_reviews">💬 Reviews and reactions</string>
+
+    <string name="home_greeting">Good evening, %1$s 🍿</string>
+    <string name="home_greeting_guest">Good evening 🍿</string>
+    <string name="home_subtitle">What are we watching tonight?</string>
+    <string name="chip_all">All</string>
+    <string name="chip_movies">Movies</string>
+    <string name="chip_tv">TV Series</string>
+    <string name="chip_cartoons">Cartoons &amp; Anime</string>
+    <string name="home_spotlight">TONIGHT\'S SPOTLIGHT</string>
+    <string name="btn_details">Details</string>
+    <string name="btn_retry">Retry</string>
+    <string name="home_select_movie">Select a movie to see details</string>
+    <string name="detail_no_overview">No description available yet</string>
+    <string name="btn_wishlist">Wishlist</string>
+    <string name="btn_in_wishlist">In wishlist</string>
+    <string name="btn_trailer">Watch Trailer</string>
+    <string name="home_trending">Trending This Evening</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_match">Match</string>
+    <string name="nav_discover">Discover</string>
+    <string name="nav_tracking">Tracking</string>
+    <string name="nav_watchlist">Watchlist</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="home_cartoons">Cozy Cartoons &amp; Animation</string>
+    <string name="home_explore">Explore</string>
+    <string name="home_series">Binge-Worthy TV Series</string>
+    <string name="home_in_progress">%1$d In Progress</string>
+    <string name="home_more">More to Explore</string>
+
+    <string name="detail_ratings">%1$s ratings</string>
+    <string name="detail_available">Available on 3 platforms</string>
+    <string name="detail_platforms">Netflix, Prime Video, Apple TV</string>
+    <string name="detail_watch">Watch</string>
+    <string name="detail_wishlist">Wishlist</string>
+    <string name="detail_watched">Watched</string>
+    <string name="detail_logged">Logged to diary on</string>
+    <string name="detail_edit_date">Edit Date</string>
+    <string name="detail_rating_title">Your Rating &amp; Reaction</string>
+    <string name="detail_saved">Saved</string>
+    <string name="detail_score">CINEPHILE SCORE</string>
+    <string name="detail_reaction_q">What was your emotional reaction?</string>
+    <string name="detail_notes">Your Evening Notes</string>
+    <string name="detail_notes_hint">Add your thoughts or evening review…</string>
+    <string name="detail_private">Private Note</string>
+    <string name="detail_synopsis">Synopsis</string>
+    <string name="detail_read_more">Read More</string>
+    <string name="detail_read_less">Show less</string>
+    <string name="detail_cast">Cast &amp; Crew</string>
+    <string name="detail_view_all">View All (42)</string>
+    <string name="detail_audience">Audience Reactions</string>
+    <string name="detail_filter">Filter</string>
 </resources>

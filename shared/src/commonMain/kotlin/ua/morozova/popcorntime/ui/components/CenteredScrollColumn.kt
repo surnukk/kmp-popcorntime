@@ -28,7 +28,7 @@ fun CenteredScrollColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .heightIn(min = maxHeight)   // мінімум на весь екран, тому вміст по центру
+                .heightIn(min = maxHeight)
                 .padding(contentPadding),
             verticalArrangement = Arrangement.spacedBy(spacing, Alignment.CenterVertically),
             horizontalAlignment = horizontalAlignment,
