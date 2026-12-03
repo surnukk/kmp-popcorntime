@@ -40,7 +40,7 @@ fun MovieListPane(
     selectedId: Int?,
     wishlist: Set<Int>,
     onMovieClick: (Movie) -> Unit,
-    onToggleWishlist: (Int) -> Unit,
+    onToggleWishlist: (Movie) -> Unit,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 24.dp
 ) {
@@ -88,7 +88,7 @@ private fun MovieList(
     selectedId: Int?,
     wishlist: Set<Int>,
     onMovieClick: (Movie) -> Unit,
-    onToggleWishlist: (Int) -> Unit,
+    onToggleWishlist: (Movie) -> Unit,
     bottomPadding: Dp
 ) {
     val refresh = movies.loadState.refresh
@@ -117,7 +117,7 @@ private fun MovieList(
                     SpotlightCard(
                         movie = movie,
                         inWishlist = movie.id in wishlist,
-                        onToggleWishlist = { onToggleWishlist(movie.id) },
+                        onToggleWishlist = { onToggleWishlist(movie) },
                         onClick = { onMovieClick(movie) }
                     )
                 }
@@ -142,7 +142,7 @@ private fun MovieList(
                                     movie = movie,
                                     selected = movie.id == selectedId,
                                     inWishlist = movie.id in wishlist,
-                                    onToggleWishlist = { onToggleWishlist(movie.id) },
+                                    onToggleWishlist = { onToggleWishlist(movie) },
                                     onClick = { onMovieClick(movie) }
                                 )
                             }
@@ -195,7 +195,7 @@ private fun MovieList(
                     movie = movie,
                     selected = movie.id == selectedId,
                     inWishlist = movie.id in wishlist,
-                    onToggleWishlist = { onToggleWishlist(movie.id) },
+                    onToggleWishlist = { onToggleWishlist(movie) },
                     onClick = { onMovieClick(movie) }
                 )
             }

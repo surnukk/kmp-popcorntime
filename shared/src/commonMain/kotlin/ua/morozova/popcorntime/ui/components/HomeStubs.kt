@@ -1,4 +1,4 @@
-package ua.morozova.popcorntime.ui.home
+package ua.morozova.popcorntime.ui.components
 
 data class StubCartoon(val title: String, val genres: String, val duration: String)
 

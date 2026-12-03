@@ -39,7 +39,6 @@ import ua.morozova.popcorntime.domain.auth.toStringResource
 import ua.morozova.popcorntime.domain.movies.Movie
 import kotlin.math.roundToInt
 
-// ---------- базові шматочки ----------
 
 @Composable
 fun AppIcon(
@@ -643,13 +642,17 @@ private val navEntries = listOf(
     NavEntry(Res.drawable.ic_bookmark_border, Res.string.nav_watchlist),
     NavEntry(Res.drawable.ic_person, Res.string.nav_profile)
 )
-private const val PROFILE_INDEX = 3
+
+const val NAV_DISCOVER = 0
+const val NAV_TRACKING = 1
+const val NAV_WATCHLIST = 2
+const val NAV_PROFILE = 3
 
 @Composable
 fun BottomNavBar(
-    onProfileClick: () -> Unit,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    selectedIndex: Int = 0
+    selectedIndex: Int = NAV_DISCOVER
 ) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(32.dp)
@@ -665,7 +668,7 @@ fun BottomNavBar(
             NavItem(
                 entry = entry,
                 selected = index == selectedIndex,
-                onClick = { if (index == PROFILE_INDEX) onProfileClick() },
+                onClick = { onItemClick(index) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -674,9 +677,9 @@ fun BottomNavBar(
 
 @Composable
 fun SideNavRail(
-    onProfileClick: () -> Unit,
+    onItemClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    selectedIndex: Int = 0
+    selectedIndex: Int = NAV_DISCOVER
 ) {
     val colors = MaterialTheme.colorScheme
     Column(
@@ -692,7 +695,7 @@ fun SideNavRail(
             NavItem(
                 entry = entry,
                 selected = index == selectedIndex,
-                onClick = { if (index == PROFILE_INDEX) onProfileClick() },
+                onClick = { onItemClick(index) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
             )
         }

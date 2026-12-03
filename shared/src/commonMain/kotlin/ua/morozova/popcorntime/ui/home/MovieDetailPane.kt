@@ -1,4 +1,4 @@
-package ua.morozova.popcorntime.ui.components
+package ua.morozova.popcorntime.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,9 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 import popcorntime.shared.generated.resources.*
 import ua.morozova.popcorntime.domain.movies.Movie
 import ua.morozova.popcorntime.ui.components.*
-import ua.morozova.popcorntime.ui.home.HomeStubs
-import ua.morozova.popcorntime.ui.home.StubPerson
-import ua.morozova.popcorntime.ui.home.StubReview
+import ua.morozova.popcorntime.domain.movies.MovieReview
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -44,6 +42,9 @@ fun MovieDetailPane(
     movie: Movie?,
     inWishlist: Boolean,
     onToggleWishlist: () -> Unit,
+    review: MovieReview?,
+    onSaveReview: (score: Int?, text: String) -> Unit,
+    onRemoveReview: () -> Unit,
     showBack: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -66,10 +67,10 @@ fun MovieDetailPane(
     }
 
     // локальний стан (поки без збереження на сервері)
-    var watched by remember(movie.id) { mutableStateOf(false) }
-    var score by remember(movie.id) { mutableIntStateOf(0) }
+    val watched = review != null
+    val score = review?.score ?: 0
     var reactions by remember(movie.id) { mutableStateOf(setOf<Int>()) }
-    var note by remember(movie.id) { mutableStateOf("") }
+    var note by remember(movie.id, watched) { mutableStateOf(review?.text.orEmpty()) }
     var expanded by remember(movie.id) { mutableStateOf(false) }
 
     Column(
@@ -137,7 +138,9 @@ fun MovieDetailPane(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = HomeStubs.genres,
+                    text = movie.genreIds.mapNotNull(::genreName)
+                        .joinToString(" • ").uppercase()
+                        .ifBlank { HomeStubs.genres },
                     color = colors.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -206,8 +209,7 @@ fun MovieDetailPane(
                     icon = if (inWishlist) Res.drawable.ic_bookmark else Res.drawable.ic_bookmark_border,
                     selected = inWishlist && !watched,
                     onClick = {
-                        watched = false
-                        onToggleWishlist()
+                        if (watched) onRemoveReview() else onToggleWishlist()
                     },
                     modifier = Modifier.weight(1f)
                 )
@@ -215,7 +217,7 @@ fun MovieDetailPane(
                     text = stringResource(Res.string.detail_watched),
                     icon = Res.drawable.ic_check_circle,
                     selected = watched,
-                    onClick = { watched = true },
+                    onClick = { if (!watched) onSaveReview(null, "") },
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -302,7 +304,7 @@ fun MovieDetailPane(
                                         .aspectRatio(1f)
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(if (filled) colors.primary else colors.surfaceContainerHigh)
-                                        .clickable { score = i + 1 },
+                                        .clickable { onSaveReview(i + 1, note) },
                                     contentAlignment = Alignment.Center
                                 ) {
                                     AppIcon(
@@ -395,7 +397,7 @@ fun MovieDetailPane(
                                     .size(32.dp)
                                     .clip(RoundedCornerShape(10.dp))
                                     .background(colors.primary)
-                                    .clickable { },
+                                    .clickable { onSaveReview(score.takeIf { it > 0 }, note) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 AppIcon(Res.drawable.ic_send, size = 16.dp, tint = colors.onPrimary)

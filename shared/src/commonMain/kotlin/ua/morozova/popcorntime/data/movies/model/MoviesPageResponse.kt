@@ -13,7 +13,8 @@ data class MovieResponse(
     val overview: String = "",
     @SerialName("poster_path") val posterPath: String? = null,
     @SerialName("vote_average") val voteAverage: Double = 0.0,
-    @SerialName("release_date") val releaseDate: String = ""
+    @SerialName("release_date") val releaseDate: String = "",
+    @SerialName("genre_ids") val genreIds: List<Int> = emptyList()
 ) {
     fun toDomain() = Movie(
         id = id,
@@ -21,7 +22,8 @@ data class MovieResponse(
         overview = overview,
         posterUrl = posterPath?.let { ApiConfig.TMDB_IMAGE_URL + it },
         rating = voteAverage,
-        year = releaseDate.take(4)
+        year = releaseDate.take(4),
+        genreIds = genreIds
     )
 }
 

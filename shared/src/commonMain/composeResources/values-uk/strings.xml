@@ -141,4 +141,25 @@
     <string name="detail_view_all">Усі (42)</string>
     <string name="detail_audience">Реакції глядачів</string>
     <string name="detail_filter">Фільтр</string>
+
+    <string name="saved_title">Мій список</string>
+    <string name="saved_count">%1$d збережено</string>
+    <string name="saved_empty">Поки нічого не збережено</string>
+    <string name="saved_empty_hint">Натисни закладку на будь-якому фільмі, щоб він з’явився тут</string>
+
+    <string name="profile_badge">ЗНАВЕЦЬ КІНО</string>
+    <string name="profile_tab_wishlist">У списку (%1$d)</string>
+    <string name="profile_tab_watched">Переглянуті й оцінені (%1$d)</string>
+    <string name="profile_empty_wishlist">Твій список порожній</string>
+    <string name="profile_empty_watched">Поки немає рецензій</string>
+    <string name="stat_watched">Переглянуто</string>
+    <string name="stat_wishlist">У списку</string>
+    <string name="stat_rating">Серед. оцінка</string>
+    <string name="stat_runtime">Тривалість</string>
+    <string name="stat_best">Найвища</string>
+    <string name="chip_top">★ Найкращі</string>
+    <string name="tracking_title">Щоденник переглядів</string>
+    <string name="tracking_subtitle">Усе, що ти вже переглянув</string>
+    <string name="tracking_empty">Поки немає переглянутих фільмів</string>
+    <string name="tracking_empty_hint">Відкрий фільм і натисни «Переглянуто», щоб він зʼявився тут</string>
 </resources>

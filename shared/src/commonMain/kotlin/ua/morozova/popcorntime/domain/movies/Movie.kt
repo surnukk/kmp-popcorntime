@@ -6,7 +6,8 @@ data class Movie(
     val overview: String,
     val posterUrl: String?,
     val rating: Double,
-    val year: String
+    val year: String,
+    val genreIds: List<Int> = emptyList()
 )
 
 data class MoviesPage(

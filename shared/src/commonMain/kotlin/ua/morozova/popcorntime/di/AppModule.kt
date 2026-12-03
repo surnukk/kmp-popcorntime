@@ -38,6 +38,14 @@ import ua.morozova.popcorntime.domain.movies.MoviesRepository
 import ua.morozova.popcorntime.domain.usecase.movies.GetMoviesPageUseCase
 import ua.morozova.popcorntime.data.local.PopcornDatabase
 import ua.morozova.popcorntime.data.local.getRoomDatabase
+import ua.morozova.popcorntime.data.movies.AppSavedMoviesRepository
+import ua.morozova.popcorntime.domain.movies.SavedMoviesRepository
+import ua.morozova.popcorntime.domain.usecase.movies.ObserveSavedMovieIdsUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.ObserveSavedMoviesUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.ToggleSavedMovieUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.ObserveReviewsUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.RemoveReviewUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.SaveReviewUseCase
 
 val appModule = module {
     single<Settings> { Settings() }
@@ -57,6 +65,7 @@ val appModule = module {
     single { get<PopcornDatabase>().movieDao() }
     single { get<PopcornDatabase>().movieNoteDao() }
     single { get<PopcornDatabase>().movieGenreDao() }
+    single<SavedMoviesRepository> { AppSavedMoviesRepository(get()) }
 
     factory { IsOnboardingCompletedUseCase(get()) }
     factory { SetOnboardingCompletedUseCase(get()) }
@@ -69,6 +78,12 @@ val appModule = module {
     factory { IsAuthorizedUseCase(get()) }
     factory { GetCurrentUserUseCase(get()) }
     factory { GetMoviesPageUseCase(get()) }
+    factory { ObserveSavedMoviesUseCase(get()) }
+    factory { ObserveSavedMovieIdsUseCase(get()) }
+    factory { ToggleSavedMovieUseCase(get()) }
+    factory { ObserveReviewsUseCase(get()) }
+    factory { SaveReviewUseCase(get()) }
+    factory { RemoveReviewUseCase(get()) }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::OnboardingViewModel)

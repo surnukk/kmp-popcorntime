@@ -141,4 +141,25 @@
     <string name="detail_view_all">View All (42)</string>
     <string name="detail_audience">Audience Reactions</string>
     <string name="detail_filter">Filter</string>
+
+    <string name="saved_title">My Watchlist</string>
+    <string name="saved_count">%1$d saved</string>
+    <string name="saved_empty">Nothing saved yet</string>
+    <string name="saved_empty_hint">Tap the bookmark on any movie to save it here</string>
+
+    <string name="profile_badge">CINEMA CONNOISSEUR</string>
+    <string name="profile_tab_wishlist">In Wishlist (%1$d)</string>
+    <string name="profile_tab_watched">Watched &amp; Reviewed (%1$d)</string>
+    <string name="profile_empty_wishlist">Your wishlist is empty</string>
+    <string name="profile_empty_watched">No reviews yet</string>
+    <string name="stat_watched">Watched</string>
+    <string name="stat_wishlist">Wishlist</string>
+    <string name="stat_rating">Avg Rating</string>
+    <string name="stat_runtime">Runtime</string>
+    <string name="stat_best">Best score</string>
+    <string name="chip_top">★ Top rated</string>
+    <string name="tracking_title">Watch Diary</string>
+    <string name="tracking_subtitle">Everything you have already watched</string>
+    <string name="tracking_empty">No watched movies yet</string>
+    <string name="tracking_empty_hint">Open a movie and tap “Watched” to log it here</string>
 </resources>
