@@ -5,8 +5,12 @@ import androidx.compose.runtime.remember
 import eu.anifantakis.lib.ksafe.KSafe
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import ua.morozova.popcorntime.data.local.getDatabaseBuilder
 
 @Composable
 actual fun rememberPlatformModule(): Module = remember {
-    module { single { KSafe() } }
+    module {
+        single { KSafe() }
+        single { getDatabaseBuilder() }
+    }
 }

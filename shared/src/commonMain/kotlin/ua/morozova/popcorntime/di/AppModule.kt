@@ -36,6 +36,8 @@ import ua.morozova.popcorntime.data.movies.AppMoviesRepository
 import ua.morozova.popcorntime.data.movies.service.MoviesApiService
 import ua.morozova.popcorntime.domain.movies.MoviesRepository
 import ua.morozova.popcorntime.domain.usecase.movies.GetMoviesPageUseCase
+import ua.morozova.popcorntime.data.local.PopcornDatabase
+import ua.morozova.popcorntime.data.local.getRoomDatabase
 
 val appModule = module {
     single<Settings> { Settings() }
@@ -51,6 +53,10 @@ val appModule = module {
     single<ProfileRepository> { AppProfileRepository(get()) }
     single { MoviesApiService(get()) }
     single<MoviesRepository> { AppMoviesRepository(get()) }
+    single<PopcornDatabase> { getRoomDatabase(get()) }
+    single { get<PopcornDatabase>().movieDao() }
+    single { get<PopcornDatabase>().movieNoteDao() }
+    single { get<PopcornDatabase>().movieGenreDao() }
 
     factory { IsOnboardingCompletedUseCase(get()) }
     factory { SetOnboardingCompletedUseCase(get()) }
