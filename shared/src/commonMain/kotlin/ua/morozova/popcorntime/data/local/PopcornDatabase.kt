@@ -12,10 +12,12 @@ import ua.morozova.popcorntime.data.local.dao.MovieNoteDao
 import ua.morozova.popcorntime.data.local.entity.MovieEntity
 import ua.morozova.popcorntime.data.local.entity.MovieGenreEntity
 import ua.morozova.popcorntime.data.local.entity.MovieNoteEntity
+import androidx.room3.AutoMigration
 
 @Database(
     entities = [MovieEntity::class, MovieNoteEntity::class, MovieGenreEntity::class],
-    version = 1
+    version = 2,
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
 )
 @ConstructedBy(PopcornDatabaseConstructor::class)
 abstract class PopcornDatabase : RoomDatabase() {
