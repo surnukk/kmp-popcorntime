@@ -16,8 +16,11 @@ import androidx.room3.AutoMigration
 
 @Database(
     entities = [MovieEntity::class, MovieNoteEntity::class, MovieGenreEntity::class],
-    version = 2,
-    autoMigrations = [AutoMigration(from = 1, to = 2)]
+    version = 4,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3, spec = Migration2To3::class)
+    ]
 )
 @ConstructedBy(PopcornDatabaseConstructor::class)
 abstract class PopcornDatabase : RoomDatabase() {
@@ -33,6 +36,7 @@ expect object PopcornDatabaseConstructor : RoomDatabaseConstructor<PopcornDataba
 
 fun getRoomDatabase(builder: RoomDatabase.Builder<PopcornDatabase>): PopcornDatabase =
     builder
+        .addMigrations(MIGRATION_3_4)
         .setDriver(BundledSQLiteDriver())
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()

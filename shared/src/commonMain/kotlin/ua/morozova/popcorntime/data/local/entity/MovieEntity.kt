@@ -11,7 +11,7 @@ data class MovieEntity(
     val overview: String,
     @ColumnInfo(name = "poster_url") val posterUrl: String?,
     val rating: Double,
-    val year: String,
+    @ColumnInfo(name = "release_year") val year: String,
     @ColumnInfo(name = "saved_at") val savedAt: Long,
     @ColumnInfo(name = "is_favorite", defaultValue = "0") val isFavorite: Boolean = false
 )

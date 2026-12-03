@@ -45,6 +45,61 @@ class MigrationTest {
         }
         connection.close()
     }
+
+    @Test
+    fun migrate2To3_dataKeptInRenamedColumn() = runTest {
+        helper.createDatabase(2).apply {
+            execSQL("INSERT INTO movies (id, title, overview, poster_url, rating, year, saved_at, is_favorite) VALUES (1, 'Dune', 'Sand', NULL, 8.1, '2021', 100, 1)")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(3)
+
+        connection.querySingleRow("SELECT release_year, is_favorite, title FROM movies WHERE id = 1") {
+            assertEquals("2021", getText(0)); assertEquals(1, getLong(1)); assertEquals("Dune", getText(2))
+        }
+        connection.close()
+    }
+
+    @Test
+    fun migrate3To4_splitsTextKeepsIdsAndRelations() = runTest {
+        helper.createDatabase(3).apply {
+            execSQL("INSERT INTO movies (id, title, overview, poster_url, rating, release_year, saved_at, is_favorite) VALUES (10, 'Dune', 'Sand', NULL, 8.1, '2021', 100, 0)")
+            execSQL("INSERT INTO movies (id, title, overview, poster_url, rating, release_year, saved_at, is_favorite) VALUES (20, 'Heat', 'Cops', NULL, 8.3, '1995', 200, 0)")
+            execSQL("INSERT INTO movies (id, title, overview, poster_url, rating, release_year, saved_at, is_favorite) VALUES (30, 'Alien', 'Space', NULL, 8.5, '1979', 300, 0)")
+            execSQL("INSERT INTO movie_genres (id, movie_id, genre_id) VALUES (1, 10, 878)")
+            execSQL("INSERT INTO movie_notes (movie_id, text, score) VALUES (10, 'Great' || char(10) || 'Long review' || char(10) || 'second line', 9)")
+            execSQL("INSERT INTO movie_notes (movie_id, text, score) VALUES (20, 'One line only', NULL)")
+            execSQL("INSERT INTO movie_notes (movie_id, text, score) VALUES (30, 'Trailing' || char(10), 7)")
+            close()
+        }
+
+        val connection = helper.runMigrationsAndValidate(4, listOf(MIGRATION_3_4))
+
+        connection.querySingleRow("SELECT summary, details, score FROM movie_notes WHERE movie_id = 10") {
+            assertEquals("Great", getText(0))
+            assertEquals("Long review\nsecond line", getText(1))
+            assertEquals(9, getLong(2))
+        }
+        connection.querySingleRow("SELECT summary, details, score FROM movie_notes WHERE movie_id = 20") {
+            assertEquals("One line only", getText(0))
+            assertTrue(isNull(1)); assertTrue(isNull(2))
+        }
+        connection.querySingleRow("SELECT summary, details FROM movie_notes WHERE movie_id = 30") {
+            assertEquals("Trailing", getText(0)); assertEquals("", getText(1))
+        }
+        // id не змінилися
+        connection.querySingleRow("SELECT COUNT(*), MIN(movie_id), MAX(movie_id) FROM movie_notes") {
+            assertEquals(3, getLong(0)); assertEquals(10, getLong(1)); assertEquals(30, getLong(2))
+        }
+        // зв'язок з Entity1 і жанрами
+        connection.querySingleRow("SELECT m.title, n.summary FROM movies m JOIN movie_notes n ON n.movie_id = m.id WHERE m.id = 10") {
+            assertEquals("Dune", getText(0)); assertEquals("Great", getText(1))
+        }
+        connection.querySingleRow("SELECT COUNT(*) FROM movie_genres WHERE movie_id = 10") { assertEquals(1, getLong(0)) }
+        connection.prepare("PRAGMA foreign_key_check").use { assertFalse(it.step()) }
+        connection.close()
+    }
 }
 
 internal fun SQLiteConnection.querySingleRow(sql: String, block: SQLiteStatement.() -> Unit) {

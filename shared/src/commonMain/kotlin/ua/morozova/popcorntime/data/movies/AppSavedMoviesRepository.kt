@@ -41,7 +41,7 @@ class AppSavedMoviesRepository(private val dao: MovieDao) : SavedMoviesRepositor
                     MovieReview(
                         movie = item.movie.toDomain(),
                         score = note.score,
-                        text = note.text
+                        text = note.fullText()
                     )
                 }
             }
@@ -51,7 +51,7 @@ class AppSavedMoviesRepository(private val dao: MovieDao) : SavedMoviesRepositor
         dao.saveReview(
             movie = movie.toEntity(),
             genres = movie.toGenreEntities(),
-            note = MovieNoteEntity(movieId = movie.id, text = text, score = score)
+            note = MovieNoteEntity.fromText(movieId = movie.id, text = text, score = score)
         )
     }
 
