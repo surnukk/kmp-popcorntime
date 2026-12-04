@@ -4,6 +4,9 @@ import ua.morozova.popcorntime.domain.movies.MoviesPage
 import ua.morozova.popcorntime.domain.movies.MoviesRepository
 
 class GetMoviesPageUseCase(private val repository: MoviesRepository) {
-    suspend operator fun invoke(page: Int): Result<MoviesPage> =
-        repository.getMovies(page)
+    suspend operator fun invoke(
+        page: Int,
+        query: String = "",
+        genreId: Int? = null
+    ): Result<MoviesPage> = repository.getMovies(page, query, genreId)
 }

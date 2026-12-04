@@ -24,11 +24,14 @@ import org.jetbrains.compose.resources.stringResource
 import popcorntime.shared.generated.resources.*
 import ua.morozova.popcorntime.domain.movies.Movie
 import ua.morozova.popcorntime.ui.components.*
+import androidx.compose.foundation.lazy.LazyRow
 
 @Composable
 fun SavedMoviesPane(
     movies: List<Movie>,
     selectedId: Int?,
+    sort: SavedSort,
+    onSortChange: (SavedSort) -> Unit,
     onMovieClick: (Movie) -> Unit,
     onToggleWishlist: (Movie) -> Unit,
     modifier: Modifier = Modifier,
@@ -57,6 +60,22 @@ fun SavedMoviesPane(
                 color = colors.onSurfaceVariant,
                 fontSize = 13.sp
             )
+        }
+
+        if (movies.isNotEmpty()) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                items(items = SavedSort.entries, key = { it.name }) { option ->
+                    FilterPill(
+                        text = option.label(),
+                        selected = option == sort,
+                        onClick = { onSortChange(option) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
         }
 
         if (movies.isEmpty()) {
@@ -181,3 +200,13 @@ internal fun SavedMovieRow(
         }
     }
 }
+
+@Composable
+private fun SavedSort.label(): String = stringResource(
+    when (this) {
+        SavedSort.NEWEST -> Res.string.sort_newest
+        SavedSort.OLDEST -> Res.string.sort_oldest
+        SavedSort.RATING -> Res.string.sort_rating
+        SavedSort.TITLE -> Res.string.sort_title
+    }
+)

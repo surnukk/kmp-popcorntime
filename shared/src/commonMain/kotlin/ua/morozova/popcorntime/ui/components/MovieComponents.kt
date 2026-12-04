@@ -205,7 +205,8 @@ fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     action: String? = null,
-    actionAsPill: Boolean = false
+    actionAsPill: Boolean = false,
+    onActionClick: (() -> Unit)? = null
 ) {
     val colors = MaterialTheme.colorScheme
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -234,7 +235,11 @@ fun SectionHeader(
                     text = action,
                     color = colors.primary,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium
+                    fontWeight = FontWeight.Medium,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable(enabled = onActionClick != null) { onActionClick?.invoke() }
+                        .padding(horizontal = 4.dp, vertical = 2.dp)
                 )
             }
         }
@@ -244,7 +249,7 @@ fun SectionHeader(
 // ---------- верхня панель і привітання ----------
 
 @Composable
-fun HomeTopBar(onRefresh: () -> Unit, modifier: Modifier = Modifier) {
+fun HomeTopBar(onRefresh: () -> Unit, modifier: Modifier = Modifier,  onSearchClick: () -> Unit = {}) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier = modifier
@@ -262,7 +267,7 @@ fun HomeTopBar(onRefresh: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.weight(1f)
         )
         TopBarAction(Res.drawable.ic_refresh, onRefresh)
-        TopBarAction(Res.drawable.ic_search, onClick = {})
+        TopBarAction(Res.drawable.ic_search, onClick = onSearchClick)
         Box {
             TopBarAction(Res.drawable.ic_notifications, onClick = {})
             Box(

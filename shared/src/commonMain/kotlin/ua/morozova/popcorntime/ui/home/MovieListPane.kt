@@ -2,20 +2,32 @@ package ua.morozova.popcorntime.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -27,8 +39,8 @@ import androidx.paging.compose.itemKey
 import org.jetbrains.compose.resources.stringResource
 import popcorntime.shared.generated.resources.*
 import ua.morozova.popcorntime.domain.movies.Movie
+import ua.morozova.popcorntime.domain.movies.Series
 import ua.morozova.popcorntime.ui.components.*
-import kotlin.math.roundToInt
 
 private const val TRENDING_START = 1
 private const val TRENDING_COUNT = 8
@@ -39,15 +51,41 @@ fun MovieListPane(
     movies: LazyPagingItems<Movie>,
     selectedId: Int?,
     wishlist: Set<Int>,
+    cartoons: List<Movie>,
+    series: List<Series>,
+    onExploreCartoons: () -> Unit,
+    query: String,
+    onQueryChange: (String) -> Unit,
+    selectedGenre: Int?,
+    onGenreSelected: (Int?) -> Unit,
     onMovieClick: (Movie) -> Unit,
     onToggleWishlist: (Movie) -> Unit,
     modifier: Modifier = Modifier,
     bottomPadding: Dp = 24.dp
 ) {
     val refresh = movies.loadState.refresh
+    var searchOpen by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
+    // є пошук або жанр -> простий список результатів замість «вітрини»
+    val filtering = query.isNotBlank() || selectedGenre != null
 
     Column(modifier = modifier.fillMaxSize()) {
-        HomeTopBar(onRefresh = movies::refresh)
+        HomeTopBar(
+            onRefresh = movies::refresh,
+            onSearchClick = {
+                if (searchOpen) onQueryChange("")
+                searchOpen = !searchOpen
+            }
+        )
+
+        if (searchOpen) {
+            SearchField(
+                query = query,
+                onQueryChange = onQueryChange,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)
+            )
+        }
+
+        GenreChips(selected = selectedGenre, onSelected = onGenreSelected)
 
         if (refresh is LoadState.Loading && movies.itemCount > 0) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -68,8 +106,7 @@ fun MovieListPane(
                 )
             }
 
-            else -> MovieList(
-                userName = userName,
+            filtering -> MovieResults(
                 movies = movies,
                 selectedId = selectedId,
                 wishlist = wishlist,
@@ -77,6 +114,156 @@ fun MovieListPane(
                 onToggleWishlist = onToggleWishlist,
                 bottomPadding = bottomPadding
             )
+
+            else -> MovieList(
+                userName = userName,
+                movies = movies,
+                selectedId = selectedId,
+                wishlist = wishlist,
+                cartoons = cartoons,
+                series = series,
+                onExploreCartoons = onExploreCartoons,
+                onMovieClick = onMovieClick,
+                onToggleWishlist = onToggleWishlist,
+                bottomPadding = bottomPadding
+            )
+        }
+    }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(16.dp)
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surfaceContainerLow)
+            .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), shape)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppIcon(Res.drawable.ic_search, size = 20.dp, tint = colors.onSurfaceVariant)
+        Spacer(Modifier.width(8.dp))
+        BasicTextField(
+            value = query,
+            onValueChange = onQueryChange,
+            singleLine = true,
+            textStyle = TextStyle(color = colors.onSurface, fontSize = 15.sp),
+            cursorBrush = SolidColor(colors.primary),
+            modifier = Modifier.weight(1f).focusRequester(focus),
+            decorationBox = { inner ->
+                Box {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.home_search_hint),
+                            color = colors.onSurfaceVariant,
+                            fontSize = 15.sp
+                        )
+                    }
+                    inner()
+                }
+            }
+        )
+        if (query.isNotEmpty()) {
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable { onQueryChange("") }
+                    .padding(4.dp)
+            ) {
+                AppIcon(Res.drawable.ic_close, size = 18.dp, tint = colors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun GenreChips(selected: Int?, onSelected: (Int?) -> Unit) {
+    val genres = remember { genreList() }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        item(key = "all") {
+            FilterPill(
+                text = stringResource(Res.string.home_genre_all),
+                selected = selected == null,
+                onClick = { onSelected(null) }
+            )
+        }
+        items(count = genres.size, key = { genres[it].first }) { i ->
+            val (id, name) = genres[i]
+            FilterPill(
+                text = name,
+                selected = selected == id,
+                // повторний тап по вибраному жанру знімає фільтр
+                onClick = { onSelected(if (selected == id) null else id) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun MovieResults(
+    movies: LazyPagingItems<Movie>,
+    selectedId: Int?,
+    wishlist: Set<Int>,
+    onMovieClick: (Movie) -> Unit,
+    onToggleWishlist: (Movie) -> Unit,
+    bottomPadding: Dp
+) {
+    if (movies.itemCount == 0) {
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text(
+                text = stringResource(Res.string.home_no_results),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                fontSize = 15.sp
+            )
+        }
+        return
+    }
+
+    val movieKey = movies.itemKey { it.id }
+    val append = movies.loadState.append
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        items(count = movies.itemCount, key = { movieKey(it) }) { i ->
+            movies[i]?.let { movie ->
+                MovieRow(
+                    movie = movie,
+                    selected = movie.id == selectedId,
+                    inWishlist = movie.id in wishlist,
+                    onToggleWishlist = { onToggleWishlist(movie) },
+                    onClick = { onMovieClick(movie) }
+                )
+            }
+        }
+
+        when (append) {
+            is LoadState.Loading -> item(key = "append_loading") {
+                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+
+            is LoadState.Error -> item(key = "append_error") {
+                PagingError(error = append.error, onRetry = movies::retry)
+            }
+
+            else -> Unit
         }
     }
 }
@@ -87,6 +274,9 @@ private fun MovieList(
     movies: LazyPagingItems<Movie>,
     selectedId: Int?,
     wishlist: Set<Int>,
+    cartoons: List<Movie>,
+    series: List<Series>,
+    onExploreCartoons: () -> Unit,
     onMovieClick: (Movie) -> Unit,
     onToggleWishlist: (Movie) -> Unit,
     bottomPadding: Dp
@@ -152,28 +342,42 @@ private fun MovieList(
             }
         }
 
-        item(key = "cartoons") {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(
-                    icon = Res.drawable.ic_movie,
-                    title = stringResource(Res.string.home_cartoons),
-                    action = stringResource(Res.string.home_explore)
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeStubs.cartoons.forEach { CozyCard(it, Modifier.weight(1f)) }
+        // ---------- мультфільми (реальні, жанр Animation з TMDB) ----------
+        if (cartoons.isNotEmpty()) {
+            item(key = "cartoons") {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionHeader(
+                        icon = Res.drawable.ic_movie,
+                        title = stringResource(Res.string.home_cartoons),
+                        action = stringResource(Res.string.home_explore),
+                        onActionClick = onExploreCartoons
+                    )
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(count = cartoons.size, key = { cartoons[it].id }) { i ->
+                            val movie = cartoons[i]
+                            TrendingCard(
+                                movie = movie,
+                                selected = movie.id == selectedId,
+                                inWishlist = movie.id in wishlist,
+                                onToggleWishlist = { onToggleWishlist(movie) },
+                                onClick = { onMovieClick(movie) }
+                            )
+                        }
+                    }
                 }
             }
         }
 
-        item(key = "series") {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SectionHeader(
-                    icon = Res.drawable.ic_tv,
-                    title = stringResource(Res.string.home_series),
-                    action = stringResource(Res.string.home_in_progress, HomeStubs.series.size),
-                    actionAsPill = true
-                )
-                HomeStubs.series.forEach { SeriesRow(it) }
+        // ---------- серіали (реальні, tv/popular з TMDB) ----------
+        if (series.isNotEmpty()) {
+            item(key = "series") {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SectionHeader(
+                        icon = Res.drawable.ic_tv,
+                        title = stringResource(Res.string.home_series)
+                    )
+                    series.forEach { SeriesRow(it) }
+                }
             }
         }
 
@@ -218,70 +422,9 @@ private fun MovieList(
 }
 
 @Composable
-private fun CozyCard(item: StubCartoon, modifier: Modifier = Modifier) {
+private fun SeriesRow(item: Series) {
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier = modifier
-            .clip(shape)
-            .background(colors.surfaceContainerLow)
-            .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), shape)
-            .padding(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 10f)
-                .clip(RoundedCornerShape(14.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(colors.surfaceContainerHigh, colors.primary.copy(alpha = 0.25f))
-                    )
-                )
-        ) {
-            AppIcon(
-                icon = Res.drawable.ic_movie,
-                modifier = Modifier.align(Alignment.Center),
-                size = 32.dp,
-                tint = colors.onSurface.copy(alpha = 0.35f)
-            )
-            Text(
-                text = item.duration,
-                color = Color.White,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(8.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(Color.Black.copy(alpha = 0.6f))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
-            )
-        }
-        Column(Modifier.padding(horizontal = 4.dp, vertical = 2.dp)) {
-            Text(
-                text = item.title,
-                color = colors.onBackground,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = item.genres,
-                color = colors.onSurfaceVariant,
-                fontSize = 12.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun SeriesRow(item: StubSeries) {
-    val colors = MaterialTheme.colorScheme
+    val uriHandler = LocalUriHandler.current
     val shape = RoundedCornerShape(20.dp)
     Row(
         modifier = Modifier
@@ -289,55 +432,44 @@ private fun SeriesRow(item: StubSeries) {
             .clip(shape)
             .background(colors.surfaceContainerLow)
             .border(1.dp, colors.outlineVariant.copy(alpha = 0.5f), shape)
+            // для серіалів немає екрана деталей, тому відкриваємо сторінку на TMDB
+            .clickable { uriHandler.openUri("https://www.themoviedb.org/tv/${item.id}") }
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         PosterImage(
-            url = null,
-            modifier = Modifier.width(64.dp).height(84.dp).clip(RoundedCornerShape(12.dp))
+            url = item.posterUrl,
+            modifier = Modifier.width(64.dp).height(96.dp).clip(RoundedCornerShape(12.dp))
         )
         Column(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = item.title,
-                    color = colors.onBackground,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = item.episode,
-                    color = colors.primary,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
             Text(
-                text = item.next,
-                color = colors.onSurfaceVariant,
-                fontSize = 13.sp,
+                text = item.title,
+                color = colors.onBackground,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            ThinProgress(item.progress)
-            Row {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RatingPill(item.rating)
+                if (item.year.isNotBlank()) {
+                    Text(
+                        text = "  •  ${item.year}",
+                        color = colors.onSurfaceVariant,
+                        fontSize = 12.sp
+                    )
+                }
+            }
+            if (item.overview.isNotBlank()) {
                 Text(
-                    text = item.remaining,
+                    text = item.overview,
                     color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = "${(item.progress * 100).roundToInt()}%",
-                    color = colors.onSurfaceVariant,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontSize = 13.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

@@ -9,3 +9,4 @@ private val genreNames = mapOf(
 )
 
 fun genreName(id: Int): String? = genreNames[id]
+fun genreList(): List<Pair<Int, String>> = genreNames.toList()

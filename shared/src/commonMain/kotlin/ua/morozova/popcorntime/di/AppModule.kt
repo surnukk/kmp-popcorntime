@@ -46,6 +46,8 @@ import ua.morozova.popcorntime.domain.usecase.movies.ToggleSavedMovieUseCase
 import ua.morozova.popcorntime.domain.usecase.movies.ObserveReviewsUseCase
 import ua.morozova.popcorntime.domain.usecase.movies.RemoveReviewUseCase
 import ua.morozova.popcorntime.domain.usecase.movies.SaveReviewUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.GetMovieDetailsUseCase
+import ua.morozova.popcorntime.domain.usecase.movies.GetPopularSeriesUseCase
 
 val appModule = module {
     single<Settings> { Settings() }
@@ -78,12 +80,14 @@ val appModule = module {
     factory { IsAuthorizedUseCase(get()) }
     factory { GetCurrentUserUseCase(get()) }
     factory { GetMoviesPageUseCase(get()) }
+    factory { GetMovieDetailsUseCase(get()) }
     factory { ObserveSavedMoviesUseCase(get()) }
     factory { ObserveSavedMovieIdsUseCase(get()) }
     factory { ToggleSavedMovieUseCase(get()) }
     factory { ObserveReviewsUseCase(get()) }
     factory { SaveReviewUseCase(get()) }
     factory { RemoveReviewUseCase(get()) }
+    factory { GetPopularSeriesUseCase(get()) }
 
     viewModelOf(::MainViewModel)
     viewModelOf(::OnboardingViewModel)

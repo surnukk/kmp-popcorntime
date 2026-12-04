@@ -162,4 +162,27 @@
     <string name="tracking_subtitle">Усе, що ти вже переглянув</string>
     <string name="tracking_empty">Поки немає переглянутих фільмів</string>
     <string name="tracking_empty_hint">Відкрий фільм і натисни «Переглянуто», щоб він зʼявився тут</string>
+
+    <string name="detail_my_review">Твій відгук</string>
+
+    <string name="home_search_hint">Пошук фільмів…</string>
+    <string name="home_genre_all">Усі</string>
+    <string name="home_no_results">Нічого не знайдено</string>
+    <string name="sort_newest">Нові</string>
+    <string name="sort_oldest">Старі</string>
+    <string name="sort_rating">За оцінкою</string>
+    <string name="sort_title">А–Я</string>
+    <string name="detail_available_n">Доступно на %1$d платформах</string>
+    <string name="detail_trailer_title">Дивитись трейлер</string>
+    <string name="detail_trailer_sub">Відкриється в браузері</string>
+    <string name="detail_trailer">Трейлер</string>
+    <string name="detail_view_all_n">Усі (%1$d)</string>
+    <string name="detail_similar">Схожі фільми</string>
+    <string name="detail_no_reviews">Відгуків поки немає</string>
+    <string name="detail_filter_all">Усі відгуки</string>
+    <string name="detail_filter_positive">Позитивні (7+)</string>
+    <string name="detail_filter_critical">Критичні (нижче 7)</string>
+    <string name="detail_director">Режисер</string>
+
+    <string name="profile_empty_filter">Нічого не підходить під цей фільтр</string>
 </resources>

@@ -4,13 +4,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -19,6 +27,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -32,9 +41,13 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.stringResource
 import popcorntime.shared.generated.resources.*
+import ua.morozova.popcorntime.domain.movies.AudienceReview
+import ua.morozova.popcorntime.domain.movies.CastMember
 import ua.morozova.popcorntime.domain.movies.Movie
-import ua.morozova.popcorntime.ui.components.*
+import ua.morozova.popcorntime.domain.movies.MovieDetails
 import ua.morozova.popcorntime.domain.movies.MovieReview
+import ua.morozova.popcorntime.ui.components.*
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -45,6 +58,8 @@ fun MovieDetailPane(
     review: MovieReview?,
     onSaveReview: (score: Int?, text: String) -> Unit,
     onRemoveReview: () -> Unit,
+    details: MovieDetails?,
+    onSimilarClick: (Movie) -> Unit,
     showBack: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -66,17 +81,25 @@ fun MovieDetailPane(
         return
     }
 
-    // локальний стан (поки без збереження на сервері)
+    // локальний стан
     val watched = review != null
     val score = review?.score ?: 0
     var reactions by remember(movie.id) { mutableStateOf(setOf<Int>()) }
     var note by remember(movie.id, watched) { mutableStateOf(review?.text.orEmpty()) }
     var expanded by remember(movie.id) { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    val scrollState = rememberScrollState()
+    // при переході на «схожий» фільм прокручуємо нагору
+    LaunchedEffect(movie.id) { scrollState.scrollTo(0) }
+    val cast = details?.cast.orEmpty()
+    var showCast by remember(movie.id) { mutableStateOf(false) }
+    var reviewFilter by remember(movie.id) { mutableStateOf(ReviewFilter.ALL) }
+    var filterMenu by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(scrollState)
     ) {
         // ---------- hero ----------
         Box(Modifier.fillMaxWidth().height(320.dp)) {
@@ -161,35 +184,58 @@ fun MovieDetailPane(
                 )
             }
 
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                HomeStubs.infoChips.take(1).forEach { InfoChip(it) }
-                InfoChip(HomeStubs.duration, Res.drawable.ic_schedule)
-                HomeStubs.infoChips.drop(1).forEach { InfoChip(it) }
+            // чипи: вікова категорія, тривалість, рік
+            val certification = details?.certification
+            val runtime = details?.runtimeMinutes
+            if (certification != null || runtime != null || movie.year.isNotBlank()) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    certification?.let { InfoChip(it) }
+                    runtime?.let { InfoChip(formatRuntime(it), Res.drawable.ic_schedule) }
+                    if (movie.year.isNotBlank()) InfoChip(movie.year)
+                }
             }
 
-            // платформи (заглушка)
-            DetailCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    AppIcon(Res.drawable.ic_tv, size = 22.dp, tint = colors.primary)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            stringResource(Res.string.detail_available),
-                            color = colors.onBackground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            stringResource(Res.string.detail_platforms),
-                            color = colors.onSurfaceVariant, fontSize = 12.sp
-                        )
+            // платформи + трейлер
+            val providers = details?.providers.orEmpty()
+            val trailerUrl = details?.trailerUrl
+            if (providers.isNotEmpty() || trailerUrl != null) {
+                DetailCard {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable(enabled = trailerUrl != null) {
+                                trailerUrl?.let { uriHandler.openUri(it) }
+                            },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AppIcon(Res.drawable.ic_tv, size = 22.dp, tint = colors.primary)
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = if (providers.isNotEmpty())
+                                    stringResource(Res.string.detail_available_n, providers.size)
+                                else stringResource(Res.string.detail_trailer_title),
+                                color = colors.onBackground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = if (providers.isNotEmpty()) providers.joinToString(", ")
+                                else stringResource(Res.string.detail_trailer_sub),
+                                color = colors.onSurfaceVariant, fontSize = 12.sp,
+                                maxLines = 2, overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        if (trailerUrl != null) {
+                            Text(
+                                stringResource(Res.string.detail_trailer),
+                                color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            AppIcon(Res.drawable.ic_chevron_right, size = 18.dp, tint = colors.primary)
+                        }
                     }
-                    Text(
-                        stringResource(Res.string.detail_watch),
-                        color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                    )
-                    AppIcon(Res.drawable.ic_chevron_right, size = 18.dp, tint = colors.primary)
                 }
             }
 
@@ -446,52 +492,127 @@ fun MovieDetailPane(
                 }
             }
 
-            // ---------- Cast & Crew (заглушка) ----------
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(Res.string.detail_cast),
-                    color = colors.onBackground,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    stringResource(Res.string.detail_view_all),
-                    color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                )
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                HomeStubs.cast.forEach { person -> CastItem(person) }
+            // ---------- Твій відгук (цитата) ----------
+            val savedText = review?.text?.trim().orEmpty()
+            if (savedText.isNotEmpty()) {
+                MyReviewQuote(text = savedText, score = review?.score)
             }
 
-            // ---------- Audience Reactions (заглушка) ----------
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // ---------- Cast & Crew ----------
+            if (cast.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(Res.string.detail_cast),
+                        color = colors.onBackground,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        stringResource(Res.string.detail_view_all_n, cast.size),
+                        color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { showCast = true }
+                            .padding(4.dp)
+                    )
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(cast.take(12)) { member -> CastItem(member) }
+                }
+            }
+
+            // ---------- Audience Reactions ----------
+            if (details != null) {
+                val allReviews = details.reviews
+                val shownReviews = allReviews.filter { reviewFilter.matches(it) }
+
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(Res.string.detail_audience),
+                        color = colors.onBackground,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        allReviews.size.toString(),
+                        color = colors.onSurfaceVariant,
+                        fontSize = 11.sp,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(colors.surfaceContainerHigh)
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Box {
+                        Row(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .clickable { filterMenu = true }
+                                .padding(4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                stringResource(Res.string.detail_filter),
+                                color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+                            )
+                            Spacer(Modifier.width(4.dp))
+                            AppIcon(Res.drawable.ic_tune, size = 16.dp, tint = colors.primary)
+                        }
+                        DropdownMenu(
+                            expanded = filterMenu,
+                            onDismissRequest = { filterMenu = false }
+                        ) {
+                            ReviewFilter.entries.forEach { option ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            option.label(),
+                                            color = if (option == reviewFilter) colors.primary else colors.onSurface
+                                        )
+                                    },
+                                    onClick = {
+                                        reviewFilter = option
+                                        filterMenu = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (shownReviews.isEmpty()) {
+                    Text(
+                        stringResource(Res.string.detail_no_reviews),
+                        color = colors.onSurfaceVariant, fontSize = 14.sp
+                    )
+                } else {
+                    shownReviews.forEach { item -> ReviewCard(item) }
+                }
+            }
+
+            // ---------- Схожі фільми ----------
+            val similar = details?.similar.orEmpty()
+            if (similar.isNotEmpty()) {
                 Text(
-                    stringResource(Res.string.detail_audience),
+                    stringResource(Res.string.detail_similar),
                     color = colors.onBackground,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    "2.4k",
-                    color = colors.onSurfaceVariant,
-                    fontSize = 11.sp,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(colors.surfaceContainerHigh)
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    stringResource(Res.string.detail_filter),
-                    color = colors.primary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                )
-                Spacer(Modifier.width(4.dp))
-                AppIcon(Res.drawable.ic_tune, size = 16.dp, tint = colors.primary)
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    items(similar, key = { it.id }) { item ->
+                        SimilarCard(item, onClick = { onSimilarClick(item) })
+                    }
+                }
             }
-            HomeStubs.reviews.forEach { review -> ReviewCard(review) }
         }
+    }
+
+    // шторка з повним складом — поза скрол-колонкою
+    if (showCast) {
+        CastSheet(cast = cast, onDismiss = { showCast = false })
     }
 }
 
@@ -504,6 +625,27 @@ private fun scoreLabel(score: Int): String = when {
     score >= 1 -> "Not my kind of night"
     else -> "Tap a star to rate"
 }
+
+private fun formatRuntime(minutes: Int): String = "${minutes / 60}h ${minutes % 60}m"
+
+private enum class ReviewFilter {
+    ALL, POSITIVE, CRITICAL;
+
+    fun matches(review: AudienceReview): Boolean = when (this) {
+        ALL -> true
+        POSITIVE -> (review.score ?: 0.0) >= 7.0
+        CRITICAL -> review.score != null && review.score < 7.0
+    }
+}
+
+@Composable
+private fun ReviewFilter.label(): String = stringResource(
+    when (this) {
+        ReviewFilter.ALL -> Res.string.detail_filter_all
+        ReviewFilter.POSITIVE -> Res.string.detail_filter_positive
+        ReviewFilter.CRITICAL -> Res.string.detail_filter_critical
+    }
+)
 
 @Composable
 private fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
@@ -590,40 +732,105 @@ private fun ReactionChip(emoji: String, label: String, selected: Boolean, onClic
 }
 
 @Composable
-private fun CastItem(person: StubPerson) {
+private fun CastItem(member: CastMember) {
     val colors = MaterialTheme.colorScheme
-    val initials = person.name.split(" ", ".").filter { it.isNotBlank() }
-        .mapNotNull { it.firstOrNull() }.take(2).joinToString("")
     Column(
-        modifier = Modifier.width(72.dp),
+        modifier = Modifier.width(76.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Box(
+        PosterImage(
+            url = member.photoUrl,
             modifier = Modifier
                 .size(60.dp)
                 .clip(CircleShape)
-                .background(colors.surfaceContainerHigh)
                 .border(
-                    width = if (person.highlighted) 2.dp else 1.dp,
-                    color = if (person.highlighted) colors.primary else colors.outlineVariant.copy(alpha = 0.5f),
+                    width = if (member.isDirector) 2.dp else 1.dp,
+                    color = if (member.isDirector) colors.primary else colors.outlineVariant.copy(alpha = 0.5f),
                     shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(initials, color = colors.onSurface, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-        }
+                )
+        )
         Text(
-            person.name, color = colors.onBackground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            member.name, color = colors.onBackground, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
+        )
+        Text(
+            text = if (member.isDirector) stringResource(Res.string.detail_director) else member.role,
+            color = colors.onSurfaceVariant, fontSize = 11.sp,
             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
         )
-        Text(person.role, color = colors.onSurfaceVariant, fontSize = 11.sp, maxLines = 1)
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CastSheet(cast: List<CastMember>, onDismiss: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = colors.surfaceContainerLow
+    ) {
+        Text(
+            text = stringResource(Res.string.detail_cast),
+            color = colors.onBackground,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp)
+        )
+        LazyColumn(
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(cast) { member ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PosterImage(
+                        url = member.photoUrl,
+                        modifier = Modifier.size(48.dp).clip(CircleShape)
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            member.name, color = colors.onBackground,
+                            fontSize = 15.sp, fontWeight = FontWeight.SemiBold
+                        )
+                        Text(
+                            text = if (member.isDirector) stringResource(Res.string.detail_director) else member.role,
+                            color = colors.onSurfaceVariant, fontSize = 13.sp
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun ReviewCard(review: StubReview) {
+private fun SimilarCard(movie: Movie, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
+    Column(
+        modifier = Modifier
+            .width(120.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        PosterImage(
+            url = movie.posterUrl,
+            modifier = Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(16.dp))
+        )
+        Text(
+            movie.title, color = colors.onBackground, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+            maxLines = 2, overflow = TextOverflow.Ellipsis
+        )
+        RatingPill(movie.rating)
+    }
+}
+
+@Composable
+private fun ReviewCard(review: AudienceReview) {
+    val colors = MaterialTheme.colorScheme
+    var expanded by remember { mutableStateOf(false) }
     DetailCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -631,50 +838,102 @@ private fun ReviewCard(review: StubReview) {
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    review.author.first().toString(),
+                    review.author.firstOrNull()?.uppercase() ?: "?",
                     color = colors.onSurface, fontSize = 14.sp, fontWeight = FontWeight.Bold
                 )
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(review.author, color = colors.onBackground, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
-                Text(review.whenText, color = colors.onSurfaceVariant, fontSize = 11.sp)
-            }
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(colors.primary.copy(alpha = 0.15f))
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppIcon(Res.drawable.ic_star, size = 12.dp, tint = colors.primary)
-                Spacer(Modifier.width(4.dp))
                 Text(
-                    "${review.score}/10",
-                    color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold
+                    review.author, color = colors.onBackground, fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
+                Text(review.date, color = colors.onSurfaceVariant, fontSize = 11.sp)
             }
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(review.text, color = colors.onSurfaceVariant, fontSize = 14.sp, lineHeight = 21.sp)
-        Spacer(Modifier.height(12.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                review.tags.forEach { tag ->
+            review.score?.let { score ->
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(colors.primary.copy(alpha = 0.15f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppIcon(Res.drawable.ic_star, size = 12.dp, tint = colors.primary)
+                    Spacer(Modifier.width(4.dp))
                     Text(
-                        text = tag,
-                        color = colors.onSurface,
-                        fontSize = 10.sp,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(colors.surfaceContainerHigh)
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                        "${score.roundToInt()}/10",
+                        color = colors.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold
                     )
                 }
             }
-            AppIcon(Res.drawable.ic_thumb_up, size = 14.dp, tint = colors.onSurfaceVariant)
-            Spacer(Modifier.width(4.dp))
-            Text(review.likes.toString(), color = colors.onSurfaceVariant, fontSize = 12.sp)
+        }
+        Spacer(Modifier.height(12.dp))
+        // тап по тексту розгортає / згортає довгий відгук
+        Text(
+            text = review.text,
+            color = colors.onSurfaceVariant,
+            fontSize = 14.sp,
+            lineHeight = 21.sp,
+            maxLines = if (expanded) Int.MAX_VALUE else 6,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.clickable { expanded = !expanded }
+        )
+    }
+}
+
+@Composable
+private fun MyReviewQuote(text: String, score: Int?) {
+    val colors = MaterialTheme.colorScheme
+    DetailCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AppIcon(Res.drawable.ic_edit, size = 18.dp, tint = colors.primary)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(Res.string.detail_my_review),
+                color = colors.onBackground,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f)
+            )
+            if (score != null && score > 0) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(colors.primary.copy(alpha = 0.15f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AppIcon(Res.drawable.ic_star, size = 12.dp, tint = colors.primary)
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = "$score/10",
+                        color = colors.primary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // цитата: вертикальна смужка + курсивний текст у лапках
+        Row(Modifier.height(IntrinsicSize.Min)) {
+            Box(
+                Modifier
+                    .width(4.dp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(50))
+                    .background(colors.primary)
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = "\u201C$text\u201D",
+                color = colors.onSurface,
+                fontSize = 15.sp,
+                lineHeight = 23.sp,
+                fontStyle = FontStyle.Italic
+            )
         }
     }
 }

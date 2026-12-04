@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import popcorntime.shared.generated.resources.*
 import ua.morozova.popcorntime.domain.movies.Movie
@@ -39,6 +40,7 @@ fun ProfilePane(
     user: User?,
     reviews: List<MovieReview>,
     wishlist: List<Movie>,
+    genresById: Map<Int, List<Int>>,
     selectedId: Int?,
     onMovieClick: (Movie) -> Unit,
     onToggleWishlist: (Movie) -> Unit,
@@ -48,15 +50,16 @@ fun ProfilePane(
 ) {
     val colors = MaterialTheme.colorScheme
     var showWatched by rememberSaveable { mutableStateOf(true) }
-    var chip by rememberSaveable { mutableIntStateOf(0) } // фільтри поки заглушка
+    var chip by rememberSaveable { mutableIntStateOf(0) }
+    val filter = ProfileFilter.entries[chip]
 
-    val chips = listOf(
-        Res.string.chip_all,
-        Res.string.chip_movies,
-        Res.string.chip_tv,
-        Res.string.chip_cartoons,
-        Res.string.chip_top
-    )
+    // фільтрація працює на реальних даних: жанри з БД, оцінка, рейтинг TMDB
+    val shownReviews = reviews.filter {
+        filter.accepts(genresById[it.movie.id].orEmpty(), isTop = (it.score ?: 0) >= 8)
+    }
+    val shownWishlist = wishlist.filter {
+        filter.accepts(it.genreIds, isTop = it.rating >= 7.5)
+    }
 
     Column(modifier = modifier.fillMaxSize()) {
         Row(
@@ -87,7 +90,7 @@ fun ProfilePane(
                         reviews.size.toString() to stringResource(Res.string.stat_watched),
                         wishlist.size.toString() to stringResource(Res.string.stat_wishlist),
                         (reviews.avgScore()?.oneDecimal() ?: "–") to stringResource(Res.string.stat_rating),
-                        "—" to stringResource(Res.string.stat_runtime) // заглушка: TMDB не віддає тривалість у списку
+                        "—" to stringResource(Res.string.stat_runtime)
                     ),
                     onLogout = onLogout
                 )
@@ -124,9 +127,9 @@ fun ProfilePane(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    chips.forEachIndexed { index, res ->
+                    ProfileFilter.entries.forEachIndexed { index, option ->
                         ProfileChip(
-                            text = stringResource(res),
+                            text = stringResource(option.label),
                             selected = index == chip,
                             onClick = { chip = index }
                         )
@@ -135,12 +138,16 @@ fun ProfilePane(
             }
 
             if (showWatched) {
-                if (reviews.isEmpty()) {
-                    item(key = "empty_watched") {
+                when {
+                    reviews.isEmpty() -> item(key = "empty_watched") {
                         EmptyHint(stringResource(Res.string.profile_empty_watched))
                     }
-                } else {
-                    items(items = reviews, key = { "r${it.movie.id}" }) { review ->
+
+                    shownReviews.isEmpty() -> item(key = "empty_filter_watched") {
+                        EmptyHint(stringResource(Res.string.profile_empty_filter))
+                    }
+
+                    else -> items(items = shownReviews, key = { "r${it.movie.id}" }) { review ->
                         ReviewCard(
                             review = review,
                             selected = review.movie.id == selectedId,
@@ -149,12 +156,16 @@ fun ProfilePane(
                     }
                 }
             } else {
-                if (wishlist.isEmpty()) {
-                    item(key = "empty_wishlist") {
+                when {
+                    wishlist.isEmpty() -> item(key = "empty_wishlist") {
                         EmptyHint(stringResource(Res.string.profile_empty_wishlist))
                     }
-                } else {
-                    items(items = wishlist, key = { "w${it.id}" }) { movie ->
+
+                    shownWishlist.isEmpty() -> item(key = "empty_filter_wishlist") {
+                        EmptyHint(stringResource(Res.string.profile_empty_filter))
+                    }
+
+                    else -> items(items = shownWishlist, key = { "w${it.id}" }) { movie ->
                         SavedMovieRow(
                             movie = movie,
                             selected = movie.id == selectedId,
@@ -373,6 +384,28 @@ private fun EmptyHint(text: String) {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp)
     )
+}
+
+// ---------- фільтри профілю ----------
+
+private const val ANIMATION_GENRE = 16
+
+/**
+ * Усе — без фільтра; Фільми — усе, що не анімація; Мультфільми й аніме — жанр Animation;
+ * Найкращі — оцінка 8+ (переглянуті) або рейтинг TMDB 7.5+ (список «хочу подивитись»).
+ */
+private enum class ProfileFilter(val label: StringResource) {
+    ALL(Res.string.chip_all),
+    MOVIES(Res.string.chip_movies),
+    CARTOONS(Res.string.chip_cartoons),
+    TOP(Res.string.chip_top);
+
+    fun accepts(genres: List<Int>, isTop: Boolean): Boolean = when (this) {
+        ALL -> true
+        MOVIES -> ANIMATION_GENRE !in genres
+        CARTOONS -> ANIMATION_GENRE in genres
+        TOP -> isTop
+    }
 }
 
 // ---------- спільне для Profile і Tracking ----------

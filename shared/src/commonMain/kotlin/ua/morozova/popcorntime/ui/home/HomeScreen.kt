@@ -42,6 +42,14 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
     val reviews by viewModel.reviews.collectAsStateWithLifecycle()
     val movies = viewModel.movies.collectAsLazyPagingItems()
 
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val genreFilter by viewModel.genreFilter.collectAsStateWithLifecycle()
+    val savedSort by viewModel.savedSort.collectAsStateWithLifecycle()
+    val details by viewModel.details.collectAsStateWithLifecycle()
+
+    val cartoons by viewModel.cartoons.collectAsStateWithLifecycle()
+    val series by viewModel.series.collectAsStateWithLifecycle()
+
     val navigator = rememberListDetailPaneScaffoldNavigator<Int>()
     val scope = rememberCoroutineScope()
 
@@ -53,6 +61,7 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
     val wishlistOnly = remember(savedMovies, reviewById) {
         savedMovies.filter { it.id !in reviewById }
     }
+    val genresById = remember(savedMovies) { savedMovies.associate { it.id to it.genreIds } }
 
     val isDetailOnly =
         navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
@@ -96,6 +105,8 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
                                 NAV_WATCHLIST -> SavedMoviesPane(
                                     movies = savedMovies,
                                     selectedId = selectedMovie?.id,
+                                    sort = savedSort,
+                                    onSortChange = viewModel::onSavedSortChange,
                                     onMovieClick = onMovieClick,
                                     onToggleWishlist = viewModel::onWishlistToggle,
                                     bottomPadding = bottomPadding
@@ -109,6 +120,7 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
                                     onMovieClick = onMovieClick,
                                     onToggleWishlist = viewModel::onWishlistToggle,
                                     onLogout = viewModel::onLogoutClicked,
+                                    genresById = genresById,
                                     bottomPadding = bottomPadding
                                 )
 
@@ -117,8 +129,15 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
                                     movies = movies,
                                     selectedId = selectedMovie?.id,
                                     wishlist = wishlist,
+                                    query = searchQuery,
+                                    onQueryChange = viewModel::onSearchQueryChange,
+                                    selectedGenre = genreFilter,
+                                    onGenreSelected = viewModel::onGenreSelected,
                                     onToggleWishlist = viewModel::onWishlistToggle,
                                     onMovieClick = onMovieClick,
+                                    cartoons = cartoons,
+                                    series = series,
+                                    onExploreCartoons = { viewModel.onGenreSelected(16) },
                                     bottomPadding = bottomPadding
                                 )
                             }
@@ -139,6 +158,8 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
                                 onRemoveReview = {
                                     selectedMovie?.let { viewModel.onRemoveReview(it.id) }
                                 },
+                                details = details,
+                                onSimilarClick = viewModel::onMovieSelected,
                                 showBack = isDetailOnly,
                                 onBack = { scope.launch { navigator.navigateBack() } }
                             )

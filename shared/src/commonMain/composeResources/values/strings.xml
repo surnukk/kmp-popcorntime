@@ -162,4 +162,27 @@
     <string name="tracking_subtitle">Everything you have already watched</string>
     <string name="tracking_empty">No watched movies yet</string>
     <string name="tracking_empty_hint">Open a movie and tap “Watched” to log it here</string>
+
+    <string name="detail_my_review">My Review</string>
+
+    <string name="home_search_hint">Search movies…</string>
+    <string name="home_genre_all">All</string>
+    <string name="home_no_results">Nothing found</string>
+    <string name="sort_newest">Newest</string>
+    <string name="sort_oldest">Oldest</string>
+    <string name="sort_rating">By rating</string>
+    <string name="sort_title">A–Z</string>
+    <string name="detail_available_n">Available on %1$d platforms</string>
+    <string name="detail_trailer_title">Watch the trailer</string>
+    <string name="detail_trailer_sub">Opens in your browser</string>
+    <string name="detail_trailer">Trailer</string>
+    <string name="detail_view_all_n">View All (%1$d)</string>
+    <string name="detail_similar">Similar Movies</string>
+    <string name="detail_no_reviews">No reviews yet</string>
+    <string name="detail_filter_all">All reviews</string>
+    <string name="detail_filter_positive">Positive (7+)</string>
+    <string name="detail_filter_critical">Critical (below 7)</string>
+    <string name="detail_director">Director</string>
+
+    <string name="profile_empty_filter">Nothing matches this filter</string>
 </resources>
