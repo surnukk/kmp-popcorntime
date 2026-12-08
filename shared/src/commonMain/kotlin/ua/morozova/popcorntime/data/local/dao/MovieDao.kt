@@ -50,7 +50,6 @@ interface MovieDao {
     @Query("SELECT * FROM movies ORDER BY saved_at DESC")
     fun observeMovieWithGenresList(): Flow<List<MovieWithGenres>>
 
-    // ---- рецензії (таблиця movie_notes, зв'язок 1:1) ----
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertNote(note: MovieNoteEntity)
@@ -58,7 +57,6 @@ interface MovieDao {
     @Query("DELETE FROM movie_notes WHERE movie_id = :movieId")
     suspend fun deleteNote(movieId: Int)
 
-    // якщо фільму ще немає в бібліотеці — додаємо його разом із жанрами, потім пишемо рецензію
     @Transaction
     suspend fun saveReview(
         movie: MovieEntity,

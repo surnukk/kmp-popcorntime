@@ -23,7 +23,6 @@ class AppSavedMoviesRepository(private val dao: MovieDao) : SavedMoviesRepositor
 
     override suspend fun toggleSaved(movie: Movie) {
         if (dao.exists(movie.id)) {
-            // жанри та рецензія видаляються самі (ON DELETE CASCADE)
             dao.deleteById(movie.id)
         } else {
             dao.saveWithGenres(
@@ -33,7 +32,6 @@ class AppSavedMoviesRepository(private val dao: MovieDao) : SavedMoviesRepositor
         }
     }
 
-    // 1:1 — беремо тільки ті фільми, у яких є нотатка
     override fun observeReviews(): Flow<List<MovieReview>> =
         dao.observeMovieWithNote().map { list ->
             list.mapNotNull { item ->

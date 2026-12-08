@@ -162,8 +162,7 @@ fun MovieDetailPane(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = movie.genreIds.mapNotNull(::genreName)
-                        .joinToString(" • ").uppercase()
-                        .ifBlank { HomeStubs.genres },
+                        .joinToString(" • ").uppercase(),
                     color = colors.primary,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,

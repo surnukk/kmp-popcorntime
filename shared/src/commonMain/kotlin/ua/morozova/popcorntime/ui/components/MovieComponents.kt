@@ -297,13 +297,6 @@ private fun TopBarAction(icon: DrawableResource, onClick: () -> Unit) {
 
 @Composable
 fun HomeHeader(userName: String?) {
-    var selected by remember { mutableStateOf(0) }
-    val chips = listOf(
-        Res.string.chip_all,
-        Res.string.chip_movies,
-        Res.string.chip_tv,
-        Res.string.chip_cartoons
-    )
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
             text = userName?.let { stringResource(Res.string.home_greeting, it) }
@@ -317,38 +310,7 @@ fun HomeHeader(userName: String?) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        Spacer(Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            chips.forEachIndexed { index, res ->
-                FilterChipItem(
-                    text = stringResource(res),
-                    selected = index == selected,
-                    onClick = { selected = index }
-                )
-            }
-        }
     }
-}
-
-@Composable
-private fun FilterChipItem(text: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(50)
-    Text(
-        text = text,
-        fontSize = 14.sp,
-        fontWeight = FontWeight.Medium,
-        color = if (selected) colors.primary else colors.onSurface,
-        modifier = Modifier
-            .clip(shape)
-            .background(colors.surfaceContainerLow)
-            .border(1.dp, if (selected) colors.primary else colors.outlineVariant.copy(alpha = 0.6f), shape)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-    )
 }
 
 // ---------- Tonight's Spotlight ----------

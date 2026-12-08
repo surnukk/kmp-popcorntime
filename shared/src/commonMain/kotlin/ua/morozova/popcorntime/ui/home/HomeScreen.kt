@@ -53,7 +53,6 @@ fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
     val navigator = rememberListDetailPaneScaffoldNavigator<Int>()
     val scope = rememberCoroutineScope()
 
-    // 0 Discover (мережа), 1 Tracking, 2 Watchlist (БД), 3 Profile
     var tab by rememberSaveable { mutableIntStateOf(NAV_DISCOVER) }
 
     val reviewById = remember(reviews) { reviews.associateBy { it.movie.id } }
